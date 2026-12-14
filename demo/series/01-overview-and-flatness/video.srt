@@ -1,0 +1,24 @@
+1
+00:00:06,205 --> 00:00:16,525
+Welcome to Dihedral Attractors, rung four of the geometric energy ladder. Instead of distances, we optimize the fold angles between adjacent mesh triangles.
+
+2
+00:00:17,219 --> 00:00:26,099
+On the flat plane every crease is trivial. Let's switch to a three-dimensional sphere so interior edges carry genuine dihedral angles.
+
+3
+00:00:27,237 --> 00:00:37,637
+Press Run with the flatness functional selected. Adam gradient descent lowers the squared deviation from one hundred eighty degrees, smoothing sharp creases in real time.
+
+4
+00:00:38,535 --> 00:00:47,335
+Pause the flow and drag the canvas to orbit in three dimensions. Red edges mark sharp folds while blue edges indicate flatter transitions.
+
+5
+00:00:47,991 --> 00:00:56,711
+Toggle the mesh wireframe, vertices, and dihedral color overlay to inspect how the fold-angle spectrum maps onto the underlying triangulation.
+
+6
+00:00:57,350 --> 00:01:03,910
+Next, we will switch from flatness to uniform folds to see polyhedral symmetry emerge on the sphere.
+

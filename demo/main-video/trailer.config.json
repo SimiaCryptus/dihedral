@@ -1,0 +1,79 @@
+{
+  "projectName": "Dihedral Attractors",
+  "tagline": "Sculpt 3D meshes by optimizing triangulation fold angles across spheres, tori, and hyperbolic saddles.",
+  "repoUrl": "math.cognotik.com/experiments/dihedral/",
+  "outputPath": "../demo.mp4",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "theme": {
+    "canvas": "#0e1116",
+    "surface": "#171b22",
+    "brand": "#4fd1c5",
+    "accent": "#60a5fa",
+    "text": "#e2e8f0",
+    "textMuted": "#7d8896"
+  },
+  "intro": {
+    "durationSec": 3.6,
+    "eyebrow": "Cognotik Math",
+    "title": "Dihedral Attractors",
+    "subtitle": "Optimize triangulation fold angles on 3D manifolds.",
+    "badges": ["Discrete Differential Geometry", "Adam Optimization", "Interactive 3D"]
+  },
+  "outro": {
+    "durationSec": 3.8,
+    "heading": "Explore Dihedral Attractors",
+    "subtitle": "Interactive geometric-energy lab — free in your browser.",
+    "url": "math.cognotik.com/experiments/dihedral/",
+    "cta": "Launch Experiment"
+  },
+  "defaults": {
+    "trimMode": "gameplay",
+    "maxDurationSec": 14,
+    "playbackRate": 1.0,
+    "hasAudio": true,
+    "showChapterBanner": true,
+    "chapterBannerDurationSec": 3.0,
+    "showCallouts": true,
+    "maxCalloutsPerClip": 2
+  },
+  "clips": [
+    {
+      "slug": "01-overview-and-flatness",
+      "label": "Overview & Dihedral Fold Angles",
+      "startSec": 6.0,
+      "endSec": 16.9
+    },
+    {
+      "slug": "02-uniform-folds-polyhedra",
+      "label": "Uniform Folds & Polyhedral Symmetry",
+      "startSec": 28.9,
+      "endSec": 41.0
+    },
+    {
+      "slug": "03-manifolds-torus-and-saddle",
+      "label": "Torus Curvature & Smoothness",
+      "startSec": 23.6,
+      "endSec": 33.0
+    },
+    {
+      "slug": "03-manifolds-torus-and-saddle",
+      "label": "Hyperbolic Saddle Descent",
+      "startSec": 58.7,
+      "endSec": 68.1
+    },
+    {
+      "slug": "04-creasing-and-fold-entropy",
+      "label": "Fold Entropy Spectrum",
+      "startSec": 53.4,
+      "endSec": 63.7
+    },
+    {
+      "slug": "05-solver-dynamics-and-regularization",
+      "label": "Live Solver Regularization",
+      "startSec": 43.8,
+      "endSec": 55.2
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+1
+00:00:04,207 --> 00:00:14,447
+Because the triangulation re-knits as points migrate, solver stability matters. Let's explore the regularization and optimizer controls that shape convergence.
+
+2
+00:00:14,909 --> 00:00:26,349
+On a forty-five-point sphere with uniform-dihedral, set repulsion to zero and run. Without pairwise spacing, points can drift close together in pursuit of local fold targets.
+
+3
+00:00:27,781 --> 00:00:40,021
+Now raise lambda repulsion to zero point five and adjust lambda dihedral. The softened inverse-square repulsion spreads vertices evenly across the sphere while fold forces refine the facets.
+
+4
+00:00:44,068 --> 00:00:54,148
+Tune the learning rate, re-triangulation interval, and gradient clip norm live. Lowering the clip norm tames steep spikes when triangles flip during re-meshing.
+
+5
+00:01:05,932 --> 00:01:13,052
+Finally, click Reset to clear the step counter and re-seed a fresh random point cloud, ready for your own experiments.
+
+6
+00:01:13,635 --> 00:01:22,435
+That completes our tour of Dihedral Attractors. Try combining manifolds, functionals, and solver weights to discover new folded resting shapes.
+
