@@ -1,26 +1,26 @@
 WEBVTT
 
 1
-00:00:05.087 --> 00:00:16.287
+00:00:04.056 --> 00:00:15.256
 Not every attractor has to be smooth or uniform. We can also drive meshes toward sharp creases, flip minimization into maximization, or maximize fold diversity.
 
 2
-00:00:16.744 --> 00:00:26.504
+00:00:15.717 --> 00:00:25.477
 On the sphere, select max-fold—minus cosine of phi—with Minimize active. Running the optimizer pulls adjacent faces into sharper folds.
 
 3
-00:00:30.591 --> 00:00:40.911
+00:00:26.206 --> 00:00:36.526
 Now flip Extremize from Minimize to Maximize. Negating the objective immediately reverses the gradient, driving the same mesh toward flatter dihedral angles.
 
 4
-00:00:41.673 --> 00:00:53.033
+00:00:37.222 --> 00:00:48.582
 Next, switch back to Minimize and choose entropy, H of phi. Using a differentiable Gaussian kernel density estimate, this rewards maximal diversity among fold angles.
 
 5
-00:00:53.619 --> 00:01:03.379
+00:00:49.145 --> 00:00:58.905
 Reset for a fresh seed and press Run. Instead of collapsing to one hue, the mesh spreads its dihedral angles across the full red-to-blue spectrum.
 
 6
-00:01:03.950 --> 00:01:12.110
+00:00:59.464 --> 00:01:07.624
 Fold entropy closes the loop with geometric entropy—maximizing structural variety in curvature rather than pairwise distance.
 

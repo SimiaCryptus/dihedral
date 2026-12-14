@@ -1,30 +1,30 @@
 WEBVTT
 
 1
-00:00:04.599 --> 00:00:14.519
+00:00:04.055 --> 00:00:13.975
 Dihedral angles encode surface curvature directly. Let's see how the same energy landscape behaves when points are constrained to a torus and a hyperbolic saddle.
 
 2
-00:00:14.978 --> 00:00:23.218
+00:00:14.434 --> 00:00:22.674
 Switch the manifold to Torus with forty-eight points, and choose smoothness—one minus cosine of phi—to minimize bending across the ring.
 
 3
-00:00:23.902 --> 00:00:31.262
+00:00:23.236 --> 00:00:30.596
 Press Run and watch the parametric points glide across the torus while Delaunay connectivity re-knits in parameter space.
 
 4
-00:00:39.472 --> 00:00:48.432
+00:00:31.488 --> 00:00:40.448
 Pause, orbit, and zoom in to examine the torus. Inner edges carry negative Gaussian curvature while the outer rim curves positively.
 
 5
-00:00:49.057 --> 00:00:58.337
+00:00:41.019 --> 00:00:50.299
 Now switch to the Saddle manifold, z equals x squared minus y squared, with flatness energy to see how the solver adapts to pure negative curvature.
 
 6
-00:00:58.929 --> 00:01:07.809
+00:00:50.856 --> 00:00:59.736
 Run the descent and orbit the hyperbolic paraboloid. Points spread along the curved sheet while the dihedral colormap tracks every ridge and valley.
 
 7
-00:01:08.400 --> 00:01:17.520
+00:01:00.291 --> 00:01:09.411
 Each manifold imprints its own topology onto the dihedral attractor. Next, we push in the opposite direction with creasing and fold entropy.
 
