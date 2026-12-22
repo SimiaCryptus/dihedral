@@ -5,7 +5,7 @@
 //   seed(k): Float32Array initial params
 // Points live in a variable of shape [k, paramDim].
 
-import * as tf from 'https://esm.sh/@tensorflow/tfjs@4.20.0';
+const tf = globalThis.tf;
 
 const TAU = Math.PI * 2;
 

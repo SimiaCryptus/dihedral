@@ -3,7 +3,7 @@
 // Given world coords [k,3] and interior edges (each shared by two tris),
 // compute the dihedral angle φ per edge and reduce a functional g(φ).
 
-import * as tf from 'https://esm.sh/@tensorflow/tfjs@4.20.0';
+const tf = globalThis.tf;
 
 // Gather helper: build face-normal tensors for a list of triangles.
 // triangles: Int array [[i,j,k]...]; returns tf normals [m,3].

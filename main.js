@@ -1,6 +1,6 @@
 // main.js — wires UI, optimizer loop, triangulation, energy, rendering.
 
-import * as tf from 'https://esm.sh/@tensorflow/tfjs@4.20.0';
+const tf = globalThis.tf;
 import { MANIFOLDS } from './manifolds.js';
 import { delaunay2D } from './triangulation.js';
 import { dihedralEnergy, repulsionEnergy, readDihedrals } from './dihedral.js';
