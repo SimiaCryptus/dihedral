@@ -5,14 +5,31 @@ import { MANIFOLDS } from './manifolds.js';
 import { delaunay2D } from './triangulation.js';
 import { dihedralEnergy, repulsionEnergy, readDihedrals } from './dihedral.js';
 import { Renderer } from './renderer.js';
+import { createExperimentConfig } from '../../js/experiment-config.js';
 
 const $ = (id) => document.getElementById(id);
+let expConfig = null;
+
+const DEFAULTS = {
+  numPoints: 40,
+  manifold: 'plane',
+  functional: 'flatness',
+  direction: 'min',
+  lr: 10,
+  lambdaDih: 10,
+  lambdaRep: 10,
+  retri: 10,
+  clip: 10,
+  showMesh: true,
+  showPoints: true,
+  colorDih: true,
+};
 
 const state = {
   running: false,
   step: 0,
-  k: 40,
-  manifoldKey: 'plane',
+  k: DEFAULTS.numPoints,
+  manifoldKey: DEFAULTS.manifold,
   points: null, // tf.variable [k, paramDim]
   optimizer: null,
   tri: [],
@@ -32,6 +49,7 @@ function bindSlider(id, valId, transform, onChange) {
     const v = transform(+el.value);
     if (lbl) lbl.textContent = typeof v === 'number' ? formatNum(v) : v;
     if (onChange) onChange(v);
+    if (expConfig) expConfig.notifyChange();
   };
   el.addEventListener('input', update);
   // Populate label immediately, but defer onChange until after module init
@@ -39,6 +57,14 @@ function bindSlider(id, valId, transform, onChange) {
   const v = transform(+el.value);
   if (lbl) lbl.textContent = typeof v === 'number' ? formatNum(v) : v;
   return () => transform(+el.value);
+}
+
+function setSliderDom(id, valId, rawVal, transform) {
+  const el = $(id);
+  const lbl = $(valId);
+  if (el) el.value = String(rawVal);
+  const v = transform(+rawVal);
+  if (lbl) lbl.textContent = typeof v === 'number' ? formatNum(v) : v;
 }
 
 function formatNum(v) {
@@ -64,25 +90,69 @@ bindSlider(
   (v) => {
     state.k = v;
     resetPoints();
+    if (!state.running && state.renderer) renderFrame();
   }
 );
 
 $('manifold').addEventListener('change', (e) => {
   state.manifoldKey = e.target.value;
   resetPoints();
+  if (!state.running && state.renderer) renderFrame();
+  if (expConfig) expConfig.notifyChange();
 });
-$('functional').addEventListener('change', () => {});
-$('direction').addEventListener('change', () => {});
+$('functional').addEventListener('change', () => expConfig?.notifyChange());
+$('direction').addEventListener('change', () => expConfig?.notifyChange());
 
-$('run').addEventListener('click', () => {
+for (const id of ['showMesh', 'showPoints', 'colorDih']) {
+  $(id).addEventListener('change', () => {
+    if (!state.running && state.renderer) renderFrame();
+    if (expConfig) expConfig.notifyChange();
+  });
+}
+
+function startRun() {
+  if (state.running) return;
   state.running = true;
   loop();
-});
-$('pause').addEventListener('click', () => {
+}
+
+function stopRun() {
   state.running = false;
-});
+}
+
+$('run').addEventListener('click', startRun);
+$('pause').addEventListener('click', stopRun);
 $('reset').addEventListener('click', () => {
   resetPoints();
+  if (!state.running && state.renderer) renderFrame();
+});
+
+const resetCamBtn = $('btn-reset-camera');
+if (resetCamBtn) {
+  resetCamBtn.addEventListener('click', () => {
+    if (!state.renderer) return;
+    state.renderer.resetCamera();
+    if (!state.running) renderFrame();
+    if (expConfig) expConfig.notifyChange();
+    window.ExperimentUI?.toast('Camera reset');
+  });
+}
+
+const resetDefaultsBtn = $('btn-reset-defaults');
+if (resetDefaultsBtn) {
+  resetDefaultsBtn.addEventListener('click', () => {
+    if (expConfig) expConfig.resetDefaults({ push: true });
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (state.running) stopRun();
+    else startRun();
+  }
 });
 
 // ---- optimizer ----------------------------------------------------------
@@ -94,6 +164,7 @@ function rebuildOptimizer() {
 // ---- point lifecycle ----------------------------------------------------
 function resetPoints() {
   state.step = 0;
+  state.lastEnergy = 0;
   const M = MANIFOLDS[state.manifoldKey];
   const seed = M.seed(state.k);
   if (state.points) state.points.dispose();
@@ -209,7 +280,18 @@ function trainStep() {
 }
 
 // ---- render + HUD -------------------------------------------------------
+let renderPending = false;
+function schedulePausedRender() {
+  if (state.running || renderPending || !state.renderer || !state.points) return;
+  renderPending = true;
+  requestAnimationFrame(async () => {
+    renderPending = false;
+    await renderFrame();
+  });
+}
+
 async function renderFrame() {
+  if (!state.renderer || !state.points) return;
   const M = MANIFOLDS[state.manifoldKey];
   const coords = M.embed(state.points);
   const flat = await coords.data();
@@ -230,6 +312,7 @@ async function renderFrame() {
 
   // HUD stats
   let phiStats = '';
+  let phiShort = '';
   if (phiArr && phiArr.length) {
     let mn = Infinity,
       mx = -Infinity,
@@ -240,26 +323,31 @@ async function renderFrame() {
       sum += p;
     }
     const mean = sum / phiArr.length;
+    const meanDeg = ((mean * 180) / Math.PI).toFixed(1);
     phiStats =
-      `φ mean ${((mean * 180) / Math.PI).toFixed(1)}°  ` +
+      `φ mean ${meanDeg}°  ` +
       `[${((mn * 180) / Math.PI).toFixed(1)}°, ${((mx * 180) / Math.PI).toFixed(1)}°]`;
+    phiShort = ` · φ ${meanDeg}°`;
   }
-  $('hud').textContent =
-    `step ${state.step}\n` +
-    `energy ${state.lastEnergy.toExponential(3)}\n` +
-    `edges ${state.edges.length}  tris ${state.tri.length}\n` +
-    phiStats +
-    `\ntensors ${tf.memory().numTensors}`;
+  const hudEl = $('hud');
+  if (hudEl) {
+    hudEl.textContent =
+      `step ${state.step}\n` +
+      `energy ${state.lastEnergy.toExponential(3)}\n` +
+      `edges ${state.edges.length}  tris ${state.tri.length}\n` +
+      phiStats +
+      `\ntensors ${tf.memory().numTensors}`;
+  }
+  const telemetryEl = $('telemetry');
+  if (telemetryEl) {
+    telemetryEl.textContent = `step ${state.step} · E ${state.lastEnergy.toExponential(2)}${phiShort}`;
+  }
 }
 
 // ---- main loop ----------------------------------------------------------
 async function loop() {
   if (!state.running) {
     await renderFrame();
-    // keep rendering while the user is interacting with a 3D view
-    if (state.renderer && state.renderer._drag) {
-      requestAnimationFrame(loop);
-    }
     return;
   }
   // several optimization steps per frame
@@ -271,21 +359,199 @@ async function loop() {
   requestAnimationFrame(loop);
 }
 
+// ---- config-centric schema, presets & URL/favorites lifecycle -----------
+const CONFIG_SCHEMA = {
+  numPoints: { type: 'int', min: 4, max: 200, default: 40, structural: true, urlKey: 'n' },
+  manifold: {
+    type: 'enum',
+    options: ['plane', 'sphere', 'torus', 'saddle'],
+    default: 'plane',
+    structural: true,
+    urlKey: 'm',
+  },
+  functional: {
+    type: 'enum',
+    options: ['flatness', 'uniform', 'maxfold', 'smoothness', 'entropy'],
+    default: 'flatness',
+    urlKey: 'fn',
+  },
+  direction: { type: 'enum', options: ['min', 'max'], default: 'min', urlKey: 'dir' },
+  lr: { type: 'float', min: 0.001, max: 0.2, precision: 3, default: 0.01 },
+  lambdaDih: { type: 'float', min: 0, max: 10, precision: 1, default: 1.0, urlKey: 'ldih' },
+  lambdaRep: { type: 'float', min: 0, max: 1, precision: 2, default: 0.1, urlKey: 'lrep' },
+  retri: { type: 'int', min: 1, max: 60, default: 10 },
+  clip: { type: 'float', min: 0.1, max: 10, precision: 1, default: 1.0 },
+  showMesh: { type: 'bool', default: true, urlKey: 'mesh' },
+  showPoints: { type: 'bool', default: true, urlKey: 'pts' },
+  colorDih: { type: 'bool', default: true, urlKey: 'cdih' },
+  camera: {
+    type: 'json',
+    category: 'camera',
+    default: { yaw: 0.6, pitch: 0.5, zoom: 1.0 },
+  },
+};
+
+const PRESETS = {
+  default: {
+    label: 'Flat Plane',
+    description: '40 vertices on the 2D plane minimizing dihedral flatness.',
+    params: {},
+  },
+  'sphere-uniform': {
+    label: 'Uniform Sphere',
+    description: '60 vertices on the 3D sphere converging toward uniform dihedral angles.',
+    params: {
+      manifold: 'sphere',
+      numPoints: 60,
+      functional: 'uniform',
+      direction: 'min',
+      lr: 0.015,
+      lambdaDih: 1.5,
+      lambdaRep: 0.12,
+    },
+  },
+  'torus-creases': {
+    label: 'Torus Creases',
+    description: '70 vertices on a 3D torus maximizing sharp folded ridges.',
+    params: {
+      manifold: 'torus',
+      numPoints: 70,
+      functional: 'maxfold',
+      direction: 'max',
+      lr: 0.012,
+      lambdaDih: 2.0,
+      lambdaRep: 0.08,
+      retri: 8,
+    },
+  },
+  'saddle-entropy': {
+    label: 'Saddle Entropy',
+    description: '55 vertices on a hyperbolic saddle minimizing dihedral angle entropy.',
+    params: {
+      manifold: 'saddle',
+      numPoints: 55,
+      functional: 'entropy',
+      direction: 'min',
+      lr: 0.015,
+      lambdaDih: 1.8,
+      lambdaRep: 0.1,
+    },
+  },
+};
+
+function readDomState() {
+  const cam = state.renderer
+    ? {
+        yaw: Math.round(state.renderer.yaw * 1000) / 1000,
+        pitch: Math.round(state.renderer.pitch * 1000) / 1000,
+        zoom: Math.round(state.renderer.zoom * 1000) / 1000,
+      }
+    : { yaw: 0.6, pitch: 0.5, zoom: 1.0 };
+  return {
+    numPoints: state.k,
+    manifold: state.manifoldKey,
+    functional: $('functional').value,
+    direction: $('direction').value,
+    lr: getLR(),
+    lambdaDih: getLambdaDih(),
+    lambdaRep: getLambdaRep(),
+    retri: getRetri(),
+    clip: getClip(),
+    showMesh: $('showMesh').checked,
+    showPoints: $('showPoints').checked,
+    colorDih: $('colorDih').checked,
+    camera: cam,
+  };
+}
+
+function applyDomState(s, { structural }) {
+  state.k = s.numPoints;
+  state.manifoldKey = s.manifold;
+
+  setSliderDom('numPoints', 'numPointsVal', s.numPoints, (v) => v | 0);
+  $('manifold').value = s.manifold;
+  $('functional').value = s.functional;
+  $('direction').value = s.direction;
+  setSliderDom('lr', 'lrVal', Math.round(s.lr * 1000), (v) => v / 1000);
+  setSliderDom('lambdaDih', 'lambdaDihVal', Math.round(s.lambdaDih * 10), (v) => v / 10);
+  setSliderDom('lambdaRep', 'lambdaRepVal', Math.round(s.lambdaRep * 100), (v) => v / 100);
+  setSliderDom('retri', 'retriVal', Math.round(s.retri), (v) => v | 0);
+  setSliderDom('clip', 'clipVal', Math.round(s.clip * 10), (v) => v / 10);
+
+  $('showMesh').checked = Boolean(s.showMesh);
+  $('showPoints').checked = Boolean(s.showPoints);
+  $('colorDih').checked = Boolean(s.colorDih);
+
+  if (state.renderer && s.camera && typeof s.camera === 'object') {
+    if (Number.isFinite(s.camera.yaw)) state.renderer.yaw = s.camera.yaw;
+    if (Number.isFinite(s.camera.pitch)) {
+      const lim = Math.PI / 2 - 0.01;
+      state.renderer.pitch = Math.max(-lim, Math.min(lim, s.camera.pitch));
+    }
+    if (Number.isFinite(s.camera.zoom)) {
+      state.renderer.zoom = Math.max(0.2, Math.min(5, s.camera.zoom));
+    }
+  }
+
+  if (structural || !state.points) {
+    stopRun();
+    resetPoints();
+  } else {
+    rebuildOptimizer();
+  }
+  if (!state.running && state.renderer) renderFrame();
+}
+
 // ---- boot ---------------------------------------------------------------
 async function boot() {
   await tf.ready();
-  state.renderer = new Renderer($('view'));
-  // re-render on 3D camera interaction while paused
-  const kick = () => {
-    if (!state.running) renderFrame();
-  };
-  $('view').addEventListener('mousedown', kick);
-  window.addEventListener('mousemove', () => {
-    if (!state.running && state.renderer._drag) renderFrame();
+  state.renderer = new Renderer($('view'), () => {
+    schedulePausedRender();
+    if (expConfig) expConfig.notifyChange();
   });
-  $('view').addEventListener('wheel', kick, { passive: false });
-  resetPoints();
-  await renderFrame();
+
+  const stage = $('canvas-wrap');
+  const handleResize = () => {
+    state.renderer.resize();
+    schedulePausedRender();
+  };
+  if (typeof ResizeObserver === 'function' && stage) {
+    new ResizeObserver(handleResize).observe(stage);
+  }
+  window.addEventListener('resize', handleResize);
+
+  document.addEventListener('themechange', () => {
+    state.renderer.syncColors();
+    schedulePausedRender();
+  });
+
+  expConfig = createExperimentConfig({
+    slug: 'dihedral',
+    version: 1,
+    schema: CONFIG_SCHEMA,
+    presets: PRESETS,
+    getState: readDomState,
+    applyState: applyDomState,
+    isRunning: () => state.running,
+    onVisibilityPause: () => stopRun(),
+    onVisibilityResume: () => startRun(),
+    onLaunchFlags: ({ autoplay, warmup }) => {
+      if (warmup > 0) {
+        const steps = Math.min(warmup, 500);
+        for (let i = 0; i < steps; i++) {
+          if (state.step % getRetri() === 0 && state.step > 0) retriangulate();
+          trainStep();
+        }
+        renderFrame();
+      }
+      if (autoplay === true) {
+        startRun();
+      } else if (autoplay === false) {
+        stopRun();
+      }
+    },
+  });
+  await expConfig.ready;
 }
 
 boot();

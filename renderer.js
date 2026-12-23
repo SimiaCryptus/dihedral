@@ -1,38 +1,127 @@
 // renderer.js
-// Draws points + triangulation onto a 2D canvas.
-// 3D coords are projected with a simple rotating orthographic camera.
+// Draws points + triangulation onto a responsive HiDPI 2D canvas.
+// 3D coords are projected with an interactive rotating orthographic camera.
 
 export class Renderer {
-  constructor(canvas) {
+  constructor(canvas, onInteract = null) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
-    this.W = canvas.width;
-    this.H = canvas.height;
+    this.onInteract = onInteract;
+    this.W = 640;
+    this.H = 640;
+    this.dpr = 1;
     this.is2D = true;
     // 3D camera state (orbit controls)
     this.yaw = 0.6; // rotation around Y (azimuth)
     this.pitch = 0.5; // tilt around X (elevation)
     this.zoom = 1.0; // zoom factor
-    this._drag = null; // {x,y,yaw,pitch}
+    this._drag = null; // truthy while pointer orbiting
+    this._pointers = new Map();
+    this._pinchDist = null;
+    // Theme-aware colors
+    this.pointColor = '#4fd1c5';
+    this.meshColor = 'rgba(120, 150, 180, 0.25)';
+    this.syncColors();
+    this.resize();
     this._bindControls();
   }
+
+  syncColors() {
+    if (typeof getComputedStyle === 'undefined') return;
+    const cs = getComputedStyle(document.documentElement);
+    const brand = cs.getPropertyValue('--color-brand').trim();
+    const border = cs.getPropertyValue('--color-border').trim();
+    if (brand) this.pointColor = brand;
+    if (border) {
+      this.meshColor = `color-mix(in oklab, ${border} 42%, transparent)`;
+    }
+  }
+
+  resize() {
+    const r = this.canvas.getBoundingClientRect();
+    const w = Math.max(1, r.width || this.canvas.clientWidth || 640);
+    const h = Math.max(1, r.height || this.canvas.clientHeight || 640);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    this.W = w;
+    this.H = h;
+    this.dpr = dpr;
+    const pxW = Math.max(1, Math.round(w * dpr));
+    const pxH = Math.max(1, Math.round(h * dpr));
+    if (this.canvas.width !== pxW || this.canvas.height !== pxH) {
+      this.canvas.width = pxW;
+      this.canvas.height = pxH;
+    }
+  }
+
+  resetCamera() {
+    this.yaw = 0.6;
+    this.pitch = 0.5;
+    this.zoom = 1.0;
+  }
+
+  _pointerDistance() {
+    const pts = [...this._pointers.values()];
+    if (pts.length < 2) return null;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+
+  _notifyInteract() {
+    if (typeof this.onInteract === 'function') this.onInteract();
+  }
+
   _bindControls() {
     const c = this.canvas;
-    c.addEventListener('mousedown', (e) => {
+    const lim = Math.PI / 2 - 0.01;
+
+    c.addEventListener('pointerdown', (e) => {
+      this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this._drag = { x: e.clientX, y: e.clientY, yaw: this.yaw, pitch: this.pitch };
+      c.classList.add('is-orbiting');
+      try {
+        c.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      if (this._pointers.size === 2) {
+        this._pinchDist = this._pointerDistance();
+      }
+      this._notifyInteract();
     });
-    window.addEventListener('mousemove', (e) => {
-      if (!this._drag || this.is2D) return;
-      const dx = e.clientX - this._drag.x;
-      const dy = e.clientY - this._drag.y;
-      this.yaw = this._drag.yaw + dx * 0.01;
-      let p = this._drag.pitch + dy * 0.01;
-      const lim = Math.PI / 2 - 0.01;
-      this.pitch = Math.max(-lim, Math.min(lim, p));
+
+    c.addEventListener('pointermove', (e) => {
+      const prev = this._pointers.get(e.pointerId);
+      if (!prev) return;
+      const dx = e.clientX - prev.x;
+      const dy = e.clientY - prev.y;
+      this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (this.is2D) return;
+
+      if (this._pointers.size === 1) {
+        this.yaw += dx * 0.01;
+        this.pitch = Math.max(-lim, Math.min(lim, this.pitch + dy * 0.01));
+        this._notifyInteract();
+      } else if (this._pointers.size === 2) {
+        const dist = this._pointerDistance();
+        if (this._pinchDist && dist) {
+          this.zoom = Math.max(0.2, Math.min(5, this.zoom * (dist / this._pinchDist)));
+          this._notifyInteract();
+        }
+        this._pinchDist = dist;
+      }
     });
-    window.addEventListener('mouseup', () => {
-      this._drag = null;
-    });
+
+    const releasePointer = (e) => {
+      this._pointers.delete(e.pointerId);
+      if (this._pointers.size < 2) this._pinchDist = null;
+      if (this._pointers.size === 0) {
+        this._drag = null;
+        c.classList.remove('is-orbiting');
+      }
+    };
+    c.addEventListener('pointerup', releasePointer);
+    c.addEventListener('pointercancel', releasePointer);
+
     c.addEventListener(
       'wheel',
       (e) => {
@@ -40,6 +129,7 @@ export class Renderer {
         e.preventDefault();
         const factor = Math.exp(-e.deltaY * 0.001);
         this.zoom = Math.max(0.2, Math.min(5, this.zoom * factor));
+        this._notifyInteract();
       },
       { passive: false }
     );
@@ -78,7 +168,7 @@ export class Renderer {
     const spanX = maxx - minx || 1,
       spanY = maxy - miny || 1;
     const span = Math.max(spanX, spanY);
-    const pad = 40;
+    const pad = Math.max(48, Math.min(this.W, this.H) * 0.09);
     const zoom = this.is2D ? 1 : this.zoom;
     const scale = ((Math.min(this.W, this.H) - 2 * pad) / span) * zoom;
     const cx = (minx + maxx) / 2,
@@ -99,6 +189,7 @@ export class Renderer {
 
   draw(coords3, tri, edges, phiArr, opts) {
     const ctx = this.ctx;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, this.W, this.H);
     this.is2D = opts.is2D;
 
@@ -107,7 +198,7 @@ export class Renderer {
     // mesh triangles
     if (opts.showMesh) {
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(120,150,180,0.25)';
+      ctx.strokeStyle = this.meshColor;
       for (const [a, b, c] of tri) {
         if (!P[a] || !P[b] || !P[c]) continue;
         ctx.beginPath();
@@ -134,9 +225,9 @@ export class Renderer {
 
     // points
     if (opts.showPoints) {
+      ctx.fillStyle = this.pointColor;
       for (let i = 0; i < P.length; i++) {
         const [x, y] = P[i];
-        ctx.fillStyle = '#4fd1c5';
         ctx.beginPath();
         ctx.arc(x, y, 3, 0, Math.PI * 2);
         ctx.fill();
