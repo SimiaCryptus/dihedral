@@ -19,6 +19,7 @@
   "category": "labs",
   "href": "index.html",
   "readme": "README.md",
+  "background": "docs/education/01-background.md",
   "demo": "demo/series/index.html",
   "video": "demo/demo.mp4",
   "seo": {

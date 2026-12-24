@@ -1,126 +1,72 @@
-# Dihedral Attractors: Sculpting Geometry by Optimizing the Angles Between Faces
+# Dihedral Attractors
 
-This particular lab reaches for the richest geometric quantity yet — the **dihedral angle**, the fold between two adjacent faces of a mesh.
+> **Sculpt 3D meshes by optimizing the fold angles between adjacent triangular faces — steering random point clouds on planes, spheres, tori, and saddles into uniform polyhedra, sharp ridges, and curvature-defined attractors.**
 
-## The Big Idea
+---
 
-Imagine you have a handful of points floating in space. Now imagine you can
-define a single number — call it an "energy" — that measures something about
-how those points are arranged. If you let the points slowly drift in
-whatever direction lowers that energy, they will eventually settle into a
-special configuration: a low point, an _attractor_. The fascinating part is
-that these attractors are frequently the most symmetric, orderly shapes the
-space allows — regular polygons, spheres of evenly spaced points, and, in
-this lab, folded surfaces reminiscent of the Platonic solids.
+## What You're Seeing (Quick Visual Guide)
 
-What makes each experiment in this collection different is _which geometric
-ingredient_ the energy is built from. There's a natural ladder here, each
-rung coupling more points together and capturing richer structure:
+- **Wireframe triangles:** A live 2D [Delaunay triangulation](../../glossary/index.html) lifted onto the selected manifold and periodically re-knitted as vertices move.
+- **Vertices (colored dots):** Movable points constrained to the active surface (`Plane`, `Sphere`, `Torus`, or `Saddle`), updated in real time by TensorFlow.js automatic differentiation and Adam.
+- **Colored interior edges:** Each edge shared by two triangles is colored by its **dihedral angle** $\phi \in [0, \pi]$ — from **red** ($\phi \to 0^\circ$) through **green** ($\phi \approx 90^\circ$) to **blue** ($\phi \to 180^\circ$).
+- **Top HUD & Live Diagnostics:** Displays the current optimization `step`, total energy `E`, and mean dihedral angle `φ` (plus `[min°, max°]` range, edge/triangle counts, and active tensor count inside **⚙ Settings → Simulation → Live Diagnostics**).
 
-1. **Point pairs** — the simplest case, where every pair of points pushes or
-   pulls on the others by distance alone (think magnets or springs).
-2. **The distribution of distances** — instead of individual forces, you
-   treat the whole collection of pairwise distances as a statistical
-   distribution and reward _diversity_ among them.
-3. **Triangles** — move from pairs to triplets, scoring the shape of each
-   triangle by its interior angles.
-4. **Dihedral angles** — the newest rung, and the subject of this lab.
-   Rungs one and two are the province of the **Geometric Entropy Lab** (which
-   maximizes the diversity of the _distance distribution_); the **No-Three-in-Line
-   Lab** is a close relative that uses a triangle-angle penalty to forbid
-   collinearity. This lab climbs to the top rung, dihedral angles, but shares the
-   same solver, the same manifold constraints, and the same underlying
-   philosophy with all of them.
+---
 
-## What's New Here: The Fold Between Faces
+## Try These First (3 Signature Recipes)
 
-A dihedral angle is the angle you'd measure at the crease where two flat
-surfaces meet — like the fold in a piece of paper, or the seam between two
-panels of a soccer ball. To use it, this lab first connects the points into a
-**triangulation** (a mesh of triangles), and then, for every internal edge
-where two triangles share a border, it measures the fold angle between them.
+Open **⚙ Settings → Simulation → Presets** (shortcut `S`) and press **▶ Run** (`Space`):
 
-Why bother reaching all the way up to dihedrals? Because, as it turns out,
-these fold angles are the language geometry uses to talk about **curvature**.
-A flat sheet has no folds; a sharply creased or curved surface has many.
-Optimizing over dihedral angles therefore lets us aim directly at
-curvature-defined targets:
+| Recipe | Settings | What to Watch For |
+| --- | --- | --- |
+| **Uniform Sphere** | `Sphere`, `60` pts, `uniform-dihedral`, `Minimize`, `lr = 0.015`, `λ_dih = 1.5`, `λ_rep = 0.12` | Vertices organize across $S^2$ as the `[min°, max°]` dihedral bracket narrows toward uniform polyhedral folds. |
+| **Torus Creases** | `Torus`, `70` pts, `max-fold`, `Maximize`, `lr = 0.012`, `λ_dih = 2.0`, `λ_rep = 0.08`, `retri = 8` | Sharp folded ridges emerge along the torus while pairwise repulsion prevents vertex collapse; orbit the 3D view to compare outer vs. inner curvature. |
+| **Saddle Entropy** | `Saddle`, `55` pts, `entropy`, `Minimize`, `lr = 0.015`, `λ_dih = 1.8`, `λ_rep = 0.10` | Maximizes Gaussian-KDE fold entropy $\hat{H}(\{\phi\})$, spreading interior edges across a wide red–green–blue spectrum on the hyperbolic paraboloid $z = x^2 - y^2$. |
 
-- Rewarding _flatness_ tends to flatten the mesh into developable,
-  paper-like surfaces.
-- Rewarding _equal folds everywhere_ drives the points toward the regular
-  and semi-regular polyhedra — the Platonic and Archimedean solids are
-  precisely the shapes whose folds are all identical.
-- Rewarding _fold diversity_ (maximizing the variety of angles) produces
-  maximally irregular-yet-balanced crinkled structures.
+---
 
-That last variant is a nice closing of the loop: it's the same "maximize
-diversity" idea from rung #2, but applied to folds instead of distances.
+## How It Works (Intuition & Core Math)
 
-## The Interface
+**Dihedral Attractors** is **Rung 4** of the geometric-energy ladder (above pairwise forces, distance distributions, and triangle angles). For every interior edge $e$ shared by two triangles with face normals $\mathbf{n}_1$ and $\mathbf{n}_2$, the solver computes the differentiable dihedral angle:
 
-The lab is meant to be played with, not just read about. In broad strokes,
-the experience works like this:
+$$\phi_e = \arccos\!\left(\operatorname{clip}\!\left(\frac{\mathbf{n}_1 \cdot \mathbf{n}_2}{\|\mathbf{n}_1\|_2\,\|\mathbf{n}_2\|_2 + 10^{-8}},\ -1 + 10^{-6},\ 1 - 10^{-6}\right)\right)$$
 
-- **Choose your points and your space.** You decide how many points to start
-  with, and whether they roam freely or are pinned to a surface — a sphere, a
-  torus, a cube, a saddle, or even a custom shape.
-- **Pick what to reward.** A menu of dihedral "functionals" lets you select
-  the goal: flatness, equal folds, crease formation, minimal bending, or
-  maximal fold diversity. Each one steers the system toward a different
-  family of attractors.
-- **Watch it flow.** Press go and the points begin their descent, the mesh
-  re-knitting itself periodically as the points migrate. You watch order
-  emerge in real time as the shape settles into its attractor.
+Vertices are stored in intrinsic manifold coordinates $\Theta \in \mathbb{R}^{k \times d_{\text{param}}}$, embedded into $\mathbb{R}^3$ via $\Phi_{\mathcal{M}}(\Theta)$, and evolved by minimizing a signed dihedral functional $g(\{\phi_e\})$ plus a softened inverse-square repulsion term:
 
-Under the hood everything is differentiable, which is a technical way of
-saying the system always knows _which way is downhill_ — and it shares its
-solver machinery, its manifold constraints, and its angle-based philosophy
-with the sibling labs, so results feel of a piece with the rest of the
-collection.
+$$E_{\text{total}}(\Theta) = s\,\lambda_{\text{dih}}\,g(\{\phi_e\}) + \frac{\lambda_{\text{rep}}}{k^2}\sum_{i \neq j}\frac{1}{\|\mathbf{x}_i - \mathbf{x}_j\|_2^2 + 10^{-3}}$$
 
-## A Little Background
+where $s = +1$ for **Minimize** and $s = -1$ for **Maximize**. Every animation frame executes 3 Adam steps with global $L_2$ gradient norm clipping, re-running Bowyer–Watson Delaunay triangulation every `Re-triangulate` steps to keep mesh connectivity aligned with moving vertices.
 
-This sits at the intersection of a few well-worn ideas. The
-"spread points evenly on a sphere" problem is a classic (the Thomson
-problem, for the physically inclined); the notion of maximizing distinct
-distances traces back to Erdős; and the study of fold angles as carriers of
-curvature is the heart of _discrete differential geometry_, the field that
-lets computers do calculus on meshes. What this program contributes is a
-unifying frame — one recipe, four rungs — and, on the top rung, the
-still-underexplored move of optimizing directly over dihedral angles.
+- For plain-language intuition, visual/control decoders, and 5 hands-on browser labs, read the [Background & Learning Guide](./docs/education/01-background.md).
+- For complete equations, manifold embeddings, parameter defaults, complexity bounds, and code-to-theory notes, read [Algorithm & Math](./docs/algorithm-and-math.md).
 
-## Why It's Interesting
+---
 
-There's a genuine sense of surprise in watching high symmetry appear from a
-simple rule and a random start; you're essentially discovering the "natural
-resting shapes" a space wants to hold. It's also a compact illustration of a
-profound principle — that much of the order we see in nature, from crystals
-to soap films to viral capsids, arises from exactly this kind of energy
-minimization. Turning an abstract mathematical idea into something you can
-nudge and watch unfold makes that principle tangible in a way equations
-alone rarely do.
-As with the sibling **Geometric Entropy** and **Constrained Mesh** labs, the
-"equal folds everywhere" objective is deliberately degenerate — many
-tessellations satisfy it equally well — so the choice of optimizer again
-leaves its fingerprint on which attractor you land in. Switching between Adam,
-L-BFGS, and QQN is the quickest way to see that effect on curvature-defined
-targets.
+## Documentation & Exploration Map
 
-## Who Might Find It Useful
+| Resource | Depth | Description |
+| --- | --- | --- |
+| [Background & Learning Guide](./docs/education/01-background.md) | Layer 1 (5–15 min) | Folding-polyhedron intuition, Visual Vocabulary, Control Panel Decoder, and 5 Predict → Observe → Explain browser labs. |
+| [Narrated Demo Video Series](./demo/series/index.html) | Layer 1 (Video) | Five narrated walkthrough episodes covering flatness, uniform polyhedra, torus/saddle manifolds, creasing/entropy, and solver dynamics. |
+| [Algorithm & Math](./docs/algorithm-and-math.md) | Layer 2 (15–45 min) | Code-grounded formal math, manifold embeddings, complete parameter/default table, pseudocode, and discrepancy audit. |
+| [Mathematical Glossary](../../glossary/index.html) | Reference | Site-wide definitions of dihedral angles, Delaunay triangulation, discrete curvature, and gradient descent. |
 
-- **The mathematically curious**, who enjoy watching order emerge from
-  simple rules and want an intuition for optimization and symmetry.
-- **Students and educators** looking for a hands-on way to make curvature,
-  triangulations, and gradient descent concrete rather than abstract.
-- **Artists and designers** hunting for algorithmically generated forms —
-  the folded, faceted attractors have a real aesthetic appeal.
-- **Researchers in geometry and machine learning**, for whom this is a small
-  but honest sandbox for experimenting with mesh-based energies.
+---
 
-I'll be candid: this is an exploratory lab, and not every functional
-produces a clean, recognizable attractor — some settle into messy local
-minima, and the interplay between the moving points and the
-re-computed mesh can be finicky. But that unpredictability is part of the
-charm; there's always another combination to try. I'm looking forward to
-seeing what shapes people coax out of it. Enjoy!
+## Running Locally
+
+Serve the `Math/` directory over HTTP (required for ES modules) and open the experiment in a browser:
+
+```bash
+cd Math
+npx serve .
+# Open http://localhost:3000/experiments/dihedral/
+```
+
+To run the automated Playwright demo suite:
+
+```bash
+cd Math/experiments/dihedral/e2e
+npm install
+npx playwright test
+```
