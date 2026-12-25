@@ -1,24 +1,24 @@
 1
-00:00:04,093 --> 00:00:15,613
+00:00:03,359 --> 00:00:14,879
 Regular polyhedra like the icosahedron share a striking property: every crease has the exact same dihedral angle. The uniform-dihedral functional targets this symmetry.
 
 2
-00:00:16,075 --> 00:00:25,515
+00:00:15,345 --> 00:00:24,785
 Let's place twelve points on the sphere—the vertex count of an icosahedron—and select uniform-dihedral, which minimizes the variance of all fold angles.
 
 3
-00:00:26,070 --> 00:00:35,830
+00:00:32,955 --> 00:00:42,715
 Increase the learning rate slightly and press Run. As Adam updates the vertices, the dihedral range narrows and the mesh settles into a balanced polyhedron.
 
 4
-00:00:36,519 --> 00:00:44,999
+00:00:48,847 --> 00:00:57,327
 Pause and orbit around the twelve-vertex shell. Notice how the interior edges converge toward a consistent hue across the facets.
 
 5
-00:00:45,549 --> 00:00:55,869
+00:00:58,395 --> 00:01:08,715
 Now raise the point count to thirty-six and run again. The same uniform-fold rule organizes a denser spherical mesh into evenly faceted geodesic patches.
 
 6
-00:00:58,691 --> 00:01:07,491
+00:01:20,283 --> 00:01:29,083
 Uniform folds turn spherical point clouds into polyhedral attractors. Next, we move beyond the sphere to curved manifolds.
 

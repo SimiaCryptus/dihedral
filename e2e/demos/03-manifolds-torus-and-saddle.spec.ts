@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoOrbit3D,
   demoSelect,
@@ -7,7 +8,7 @@ import {
   demoZoom3D,
   installDemoCursor,
   installDeterministicRandom,
-  kickCanvasRender,
+  openSettings,
   readHudStats,
   setupEpisode,
   showIntroSplash,
@@ -86,13 +87,14 @@ test("Episode 3: Smoothness on Torus and flatness on Saddle", async ({ page }) =
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.torusSetup, async () => {
+    await openSettings(page, paced, { dock: "right" });
     await demoSelect(page, page.locator("#manifold"), "torus", paced, 300);
     await demoSweepSlider(page, "#numPoints", 48, paced, {
       durationMs: 500,
       pauseAfterMs: 150,
-      kickRender: true,
     });
     await demoSelect(page, page.locator("#functional"), "smoothness", paced, 300);
+    await closeSettings(page, paced);
   });
   await expect(page.locator("#manifold")).toHaveValue("torus");
   await demo.capture(
@@ -130,9 +132,10 @@ test("Episode 3: Smoothness on Torus and flatness on Saddle", async ({ page }) =
 
   await narrator.speakDuring(page, NARRATION.saddleSetup, async () => {
     await demoZoom3D(page, 320, paced, 150);
+    await openSettings(page, paced, { dock: "right" });
     await demoSelect(page, page.locator("#manifold"), "saddle", paced, 300);
     await demoSelect(page, page.locator("#functional"), "flatness", paced, 300);
-    await kickCanvasRender(page);
+    await closeSettings(page, paced);
   });
   await expect(page.locator("#manifold")).toHaveValue("saddle");
   await demo.capture(

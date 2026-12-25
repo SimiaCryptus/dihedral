@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoOrbit3D,
   demoSelect,
   demoSetCheckbox,
   installDemoCursor,
   installDeterministicRandom,
-  kickCanvasRender,
+  openSettings,
   readHudStats,
   setupEpisode,
   showIntroSplash,
@@ -90,8 +91,9 @@ test("Episode 1: Overview, 3D sphere, and flatness descent", async ({ page }) =>
   );
 
   await narrator.speakDuring(page, NARRATION.sphere, async () => {
+    await openSettings(page, paced, { dock: "right" });
     await demoSelect(page, page.locator("#manifold"), "sphere", paced, 350);
-    await kickCanvasRender(page);
+    await closeSettings(page, paced);
   });
   const initialStats = await readHudStats(page);
   expect(initialStats.edges).toBeGreaterThan(0);
@@ -130,10 +132,12 @@ test("Episode 1: Overview, 3D sphere, and flatness descent", async ({ page }) =>
   );
 
   await narrator.speakDuring(page, NARRATION.layers, async () => {
+    await openSettings(page, paced, { dock: "right" });
     await demoSetCheckbox(page, "#showMesh", false, paced, { pauseAfterMs: 350 });
     await demoSetCheckbox(page, "#colorDih", false, paced, { pauseAfterMs: 350 });
     await demoSetCheckbox(page, "#showMesh", true, paced, { pauseAfterMs: 350 });
     await demoSetCheckbox(page, "#colorDih", true, paced, { pauseAfterMs: 300 });
+    await closeSettings(page, paced);
   });
   await expect(page.locator("#showMesh")).toBeChecked();
   await expect(page.locator("#colorDih")).toBeChecked();

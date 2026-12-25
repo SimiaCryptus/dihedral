@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoOrbit3D,
   demoSelect,
   demoSweepSlider,
   installDemoCursor,
   installDeterministicRandom,
-  kickCanvasRender,
+  openSettings,
   readHudStats,
   setupEpisode,
   showIntroSplash,
@@ -85,11 +86,11 @@ test("Episode 2: Uniform-dihedral energy on 12- and 36-vertex spheres", async ({
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.setup12, async () => {
+    await openSettings(page, paced, { dock: "right" });
     await demoSelect(page, page.locator("#manifold"), "sphere", paced, 300);
     await demoSweepSlider(page, "#numPoints", 12, paced, {
       durationMs: 650,
       pauseAfterMs: 200,
-      kickRender: true,
     });
     await demoSelect(page, page.locator("#functional"), "uniform", paced, 300);
   });
@@ -110,6 +111,7 @@ test("Episode 2: Uniform-dihedral energy on 12- and 36-vertex spheres", async ({
       durationMs: 450,
       pauseAfterMs: 150,
     });
+    await closeSettings(page, paced);
     await demoClick(page, page.locator("#run"), paced, 250);
     await waitForStep(page, 45);
     if (paced) await page.waitForTimeout(1800);
@@ -135,11 +137,12 @@ test("Episode 2: Uniform-dihedral energy on 12- and 36-vertex spheres", async ({
   );
 
   await narrator.speakDuring(page, NARRATION.scale36, async () => {
+    await openSettings(page, paced, { dock: "right" });
     await demoSweepSlider(page, "#numPoints", 36, paced, {
       durationMs: 600,
       pauseAfterMs: 200,
-      kickRender: true,
     });
+    await closeSettings(page, paced);
     await demoClick(page, page.locator("#run"), paced, 250);
     await waitForStep(page, 36);
     if (paced) await page.waitForTimeout(1600);

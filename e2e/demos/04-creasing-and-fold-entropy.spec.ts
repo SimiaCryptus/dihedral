@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoOrbit3D,
   demoSelect,
   demoSweepSlider,
   installDemoCursor,
   installDeterministicRandom,
-  kickCanvasRender,
+  openSettings,
   readHudStats,
   setupEpisode,
   showIntroSplash,
@@ -85,13 +86,14 @@ test("Episode 4: Max-fold creasing, direction flip, and dihedral entropy", async
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.maxfoldMin, async () => {
+    await openSettings(page, paced, { dock: "right" });
     await demoSelect(page, page.locator("#manifold"), "sphere", paced, 250);
     await demoSelect(page, page.locator("#functional"), "maxfold", paced, 300);
     await demoSweepSlider(page, "#lr", 20, paced, {
       durationMs: 400,
       pauseAfterMs: 150,
-      kickRender: true,
     });
+    await closeSettings(page, paced);
     await demoClick(page, page.locator("#run"), paced, 250);
     await waitForStep(page, 33);
     if (paced) await page.waitForTimeout(1500);
@@ -106,7 +108,9 @@ test("Episode 4: Max-fold creasing, direction flip, and dihedral entropy", async
   );
 
   await narrator.speakDuring(page, NARRATION.flipMax, async () => {
+    await openSettings(page, paced, { dock: "right" });
     await demoSelect(page, page.locator("#direction"), "max", paced, 300);
+    await closeSettings(page, paced);
     const curStep = (await readHudStats(page)).step;
     await waitForStep(page, curStep + 33);
     if (paced) await page.waitForTimeout(1500);
@@ -121,9 +125,10 @@ test("Episode 4: Max-fold creasing, direction flip, and dihedral entropy", async
 
   await narrator.speakDuring(page, NARRATION.entropySetup, async () => {
     await demoClick(page, page.locator("#pause"), paced, 200);
+    await openSettings(page, paced, { dock: "right" });
     await demoSelect(page, page.locator("#direction"), "min", paced, 250);
     await demoSelect(page, page.locator("#functional"), "entropy", paced, 300);
-    await kickCanvasRender(page);
+    await closeSettings(page, paced);
   });
   await expect(page.locator("#functional")).toHaveValue("entropy");
   await demo.capture(
@@ -135,7 +140,9 @@ test("Episode 4: Max-fold creasing, direction flip, and dihedral entropy", async
 
   await narrator.speakDuring(page, NARRATION.entropyRun, async () => {
     await demoClick(page, page.locator("#reset"), paced, 250);
-    await kickCanvasRender(page);
+    await page.waitForFunction(
+      () => (document.getElementById("hud")?.textContent ?? "").includes("step 0"),
+    );
     await demoClick(page, page.locator("#run"), paced, 250);
     await waitForStep(page, 36);
     if (paced) await page.waitForTimeout(1600);

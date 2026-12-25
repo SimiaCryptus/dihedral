@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoOrbit3D,
   demoSelect,
   demoSweepSlider,
   installDemoCursor,
   installDeterministicRandom,
-  kickCanvasRender,
+  openSettings,
   readHudStats,
   setupEpisode,
   showIntroSplash,
@@ -85,11 +86,11 @@ test("Episode 5: Repulsion balance, re-triangulation cadence, and gradient clipp
   await narrator.say(page, NARRATION.intro);
 
   await narrator.speakDuring(page, NARRATION.repulsionLow, async () => {
+    await openSettings(page, paced, { dock: "right" });
     await demoSelect(page, page.locator("#manifold"), "sphere", paced, 250);
     await demoSweepSlider(page, "#numPoints", 45, paced, {
       durationMs: 400,
       pauseAfterMs: 120,
-      kickRender: true,
     });
     await demoSelect(page, page.locator("#functional"), "uniform", paced, 250);
     await demoSweepSlider(page, "#lambdaRep", 0, paced, {
@@ -147,6 +148,7 @@ test("Episode 5: Repulsion balance, re-triangulation cadence, and gradient clipp
     await waitForStep(page, curStep + 30);
     if (paced) await page.waitForTimeout(1200);
     await demoClick(page, page.locator("#pause"), paced, 200);
+    await closeSettings(page, paced);
     await demoOrbit3D(page, 0.35, 0.45, 0.7, 0.55, paced, 250);
   });
   await expect(page.locator("#retriVal")).toHaveText("5.0");
@@ -160,7 +162,9 @@ test("Episode 5: Repulsion balance, re-triangulation cadence, and gradient clipp
 
   await narrator.speakDuring(page, NARRATION.resetCompare, async () => {
     await demoClick(page, page.locator("#reset"), paced, 300);
-    await kickCanvasRender(page);
+    await page.waitForFunction(
+      () => (document.getElementById("hud")?.textContent ?? "").includes("step 0"),
+    );
   });
   const resetStats = await readHudStats(page);
   expect(resetStats.step).toBe(0);
