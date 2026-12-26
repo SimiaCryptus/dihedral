@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "slug": "04-creasing-and-fold-entropy",
+  "title": "Episode 4 — Creasing, Maximize & Fold Entropy",
+  "projectName": "dihedral",
+  "generatedAt": "2026-12-26T19:36:29.192Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 81.6,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 4: Max-fold creasing, direction flip, and dihedral entropy",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Not every attractor has to be smooth or uniform. We can also drive meshes toward sharp creases, flip minimization into maximization, or maximize fold diversity."
+        },
+        {
+          "kind": "narration",
+          "text": "On the sphere, select max-fold—minus cosine of phi—with Minimize active. Running the optimizer pulls adjacent faces into sharper folds."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Minimizing max-fold (−cos φ) on the 3D sphere encourages sharper dihedral creases.",
+          "imageRelPath": "screenshots/01-01-maxfold-minimize.webp",
+          "alt": "Minimizing max-fold (−cos φ) on the 3D sphere encourages sharper dihedral creases.",
+          "config": {
+            "label": "Minimizing max-fold (−cos φ) on the 3D sphere encourages sharper dihedral creases.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#m=sphere&fn=maxfold&lr=0.02",
+            "autoplayUrl": "../../../index.html?autoplay=1#m=sphere&fn=maxfold&lr=0.02",
+            "paramsDiff": {
+              "manifold": "sphere",
+              "functional": "maxfold",
+              "lr": 0.02
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "manifold": "sphere",
+                "functional": "maxfold",
+                "lr": 0.02
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Now flip Extremize from Minimize to Maximize. Negating the objective immediately reverses the gradient, driving the same mesh toward flatter dihedral angles."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Flipping Extremize to Maximize reverses the energy sign, relaxing folds back toward flatter angles.",
+          "imageRelPath": "screenshots/02-02-maxfold-maximize.webp",
+          "alt": "Flipping Extremize to Maximize reverses the energy sign, relaxing folds back toward flatter angles.",
+          "config": {
+            "label": "Flipping Extremize to Maximize reverses the energy sign, relaxing folds back toward flatter angles.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#m=sphere&fn=maxfold&dir=max&lr=0.02",
+            "autoplayUrl": "../../../index.html?autoplay=1#m=sphere&fn=maxfold&dir=max&lr=0.02",
+            "paramsDiff": {
+              "manifold": "sphere",
+              "functional": "maxfold",
+              "direction": "max",
+              "lr": 0.02
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "manifold": "sphere",
+                "functional": "maxfold",
+                "direction": "max",
+                "lr": 0.02
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Next, switch back to Minimize and choose entropy, H of phi. Using a differentiable Gaussian kernel density estimate, this rewards maximal diversity among fold angles."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Selected entropy H({φ}) with Minimize active to maximize Gaussian KDE dihedral diversity.",
+          "imageRelPath": "screenshots/03-03-entropy-selected.webp",
+          "alt": "Selected entropy H({φ}) with Minimize active to maximize Gaussian KDE dihedral diversity.",
+          "config": {
+            "label": "Selected entropy H({φ}) with Minimize active to maximize Gaussian KDE dihedral diversity.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#m=sphere&fn=entropy&lr=0.02",
+            "autoplayUrl": "../../../index.html?autoplay=1#m=sphere&fn=entropy&lr=0.02",
+            "paramsDiff": {
+              "manifold": "sphere",
+              "functional": "entropy",
+              "lr": 0.02
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "manifold": "sphere",
+                "functional": "entropy",
+                "lr": 0.02
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Reset for a fresh seed and press Run. Instead of collapsing to one hue, the mesh spreads its dihedral angles across the full red-to-blue spectrum."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Dihedral entropy attractor on the sphere displaying a broad spectrum of fold angles.",
+          "imageRelPath": "screenshots/04-04-entropy-attractor.webp",
+          "alt": "Dihedral entropy attractor on the sphere displaying a broad spectrum of fold angles.",
+          "config": {
+            "label": "Dihedral entropy attractor on the sphere displaying a broad spectrum of fold angles.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#m=sphere&fn=entropy&lr=0.02",
+            "autoplayUrl": "../../../index.html?autoplay=1#m=sphere&fn=entropy&lr=0.02",
+            "paramsDiff": {
+              "manifold": "sphere",
+              "functional": "entropy",
+              "lr": 0.02
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "manifold": "sphere",
+                "functional": "entropy",
+                "lr": 0.02
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Fold entropy closes the loop with geometric entropy—maximizing structural variety in curvature rather than pairwise distance."
+        }
+      ],
+      "durationMs": 53716
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-overview-and-flatness",
+  "title": "Episode 1 — Overview & Dihedral Flatness",
+  "projectName": "dihedral",
+  "generatedAt": "2026-12-26T19:34:33.667Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 5
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 68.24,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 1: Overview, 3D sphere, and flatness descent",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Welcome to Dihedral Attractors, rung four of the geometric energy ladder. Instead of distances, we optimize the fold angles between adjacent mesh triangles."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Initial Dihedral Attractors workspace on the 2D Plane with 40 points and live HUD telemetry.",
+          "imageRelPath": "screenshots/01-01-initial-plane.webp",
+          "alt": "Initial Dihedral Attractors workspace on the 2D Plane with 40 points and live HUD telemetry.",
+          "config": {
+            "label": "Initial Dihedral Attractors workspace on the 2D Plane with 40 points and live HUD telemetry.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "On the flat plane every crease is trivial. Let's switch to a three-dimensional sphere so interior edges carry genuine dihedral angles."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Switched to Sphere (3D): interior edges are colored by dihedral angle φ from red (sharp) to blue (flat).",
+          "imageRelPath": "screenshots/02-02-sphere-seeded.webp",
+          "alt": "Switched to Sphere (3D): interior edges are colored by dihedral angle φ from red (sharp) to blue (flat).",
+          "config": {
+            "label": "Switched to Sphere (3D): interior edges are colored by dihedral angle φ from red (sharp) to blue (flat).",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#m=sphere",
+            "autoplayUrl": "../../../index.html?autoplay=1#m=sphere",
+            "paramsDiff": {
+              "manifold": "sphere"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "manifold": "sphere"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Press Run with the flatness functional selected. Adam gradient descent lowers the squared deviation from one hundred eighty degrees, smoothing sharp creases in real time."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Minimizing flatness (φ−π)² via Adam gradient descent with periodic Delaunay re-triangulation.",
+          "imageRelPath": "screenshots/03-03-flatness-flowing.webp",
+          "alt": "Minimizing flatness (φ−π)² via Adam gradient descent with periodic Delaunay re-triangulation.",
+          "config": {
+            "label": "Minimizing flatness (φ−π)² via Adam gradient descent with periodic Delaunay re-triangulation.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#m=sphere",
+            "autoplayUrl": "../../../index.html?autoplay=1#m=sphere",
+            "paramsDiff": {
+              "manifold": "sphere"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "manifold": "sphere"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Pause the flow and drag the canvas to orbit in three dimensions. Red edges mark sharp folds while blue edges indicate flatter transitions."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Paused and orbited the 3D sphere to inspect the dihedral angle colormap across the mesh.",
+          "imageRelPath": "screenshots/04-04-sphere-orbited.webp",
+          "alt": "Paused and orbited the 3D sphere to inspect the dihedral angle colormap across the mesh.",
+          "config": {
+            "label": "Paused and orbited the 3D sphere to inspect the dihedral angle colormap across the mesh.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#m=sphere",
+            "autoplayUrl": "../../../index.html?autoplay=1#m=sphere",
+            "paramsDiff": {
+              "manifold": "sphere"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "manifold": "sphere"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Toggle the mesh wireframe, vertices, and dihedral color overlay to inspect how the fold-angle spectrum maps onto the underlying triangulation."
+        },
+        {
+          "kind": "screenshot",
+          "text": "All three display layers active: triangle wireframe, cyan vertices, and dihedral φ edge coloring.",
+          "imageRelPath": "screenshots/05-05-layers-restored.webp",
+          "alt": "All three display layers active: triangle wireframe, cyan vertices, and dihedral φ edge coloring.",
+          "config": {
+            "label": "All three display layers active: triangle wireframe, cyan vertices, and dihedral φ edge coloring.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#m=sphere",
+            "autoplayUrl": "../../../index.html?autoplay=1#m=sphere",
+            "paramsDiff": {
+              "manifold": "sphere"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "manifold": "sphere"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Next, we will switch from flatness to uniform folds to see polyhedral symmetry emerge on the sphere."
+        }
+      ],
+      "durationMs": 34219
+    }
+  ]
+}

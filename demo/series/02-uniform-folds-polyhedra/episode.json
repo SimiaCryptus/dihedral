@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "slug": "02-uniform-folds-polyhedra",
+  "title": "Episode 2 — Uniform Folds & Polyhedral Attractors",
+  "projectName": "dihedral",
+  "generatedAt": "2026-12-26T19:35:02.854Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 87.72,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 2: Uniform-dihedral energy on 12- and 36-vertex spheres",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Regular polyhedra like the icosahedron share a striking property: every crease has the exact same dihedral angle. The uniform-dihedral functional targets this symmetry."
+        },
+        {
+          "kind": "narration",
+          "text": "Let's place twelve points on the sphere—the vertex count of an icosahedron—and select uniform-dihedral, which minimizes the variance of all fold angles."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Twelve random vertices seeded on the sphere with the uniform-dihedral functional (φ−φ̄)² selected.",
+          "imageRelPath": "screenshots/01-01-sphere-12-random.webp",
+          "alt": "Twelve random vertices seeded on the sphere with the uniform-dihedral functional (φ−φ̄)² selected.",
+          "config": {
+            "label": "Twelve random vertices seeded on the sphere with the uniform-dihedral functional (φ−φ̄)² selected.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#n=12&m=sphere&fn=uniform",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=12&m=sphere&fn=uniform",
+            "paramsDiff": {
+              "numPoints": 12,
+              "manifold": "sphere",
+              "functional": "uniform"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "numPoints": 12,
+                "manifold": "sphere",
+                "functional": "uniform"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Increase the learning rate slightly and press Run. As Adam updates the vertices, the dihedral range narrows and the mesh settles into a balanced polyhedron."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Uniform-dihedral optimization running on 12 spherical vertices as fold angles equalize.",
+          "imageRelPath": "screenshots/02-02-sphere-12-converging.webp",
+          "alt": "Uniform-dihedral optimization running on 12 spherical vertices as fold angles equalize.",
+          "config": {
+            "label": "Uniform-dihedral optimization running on 12 spherical vertices as fold angles equalize.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#n=12&m=sphere&fn=uniform&lr=0.025&lrep=0.2",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=12&m=sphere&fn=uniform&lr=0.025&lrep=0.2",
+            "paramsDiff": {
+              "numPoints": 12,
+              "manifold": "sphere",
+              "functional": "uniform",
+              "lr": 0.025,
+              "lambdaRep": 0.2
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "numPoints": 12,
+                "manifold": "sphere",
+                "functional": "uniform",
+                "lr": 0.025,
+                "lambdaRep": 0.2
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Pause and orbit around the twelve-vertex shell. Notice how the interior edges converge toward a consistent hue across the facets."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Paused and orbited 12-vertex polyhedral attractor showing uniform edge coloration.",
+          "imageRelPath": "screenshots/03-03-sphere-12-orbited.webp",
+          "alt": "Paused and orbited 12-vertex polyhedral attractor showing uniform edge coloration.",
+          "config": {
+            "label": "Paused and orbited 12-vertex polyhedral attractor showing uniform edge coloration.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#n=12&m=sphere&fn=uniform&lr=0.025&lrep=0.2",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=12&m=sphere&fn=uniform&lr=0.025&lrep=0.2",
+            "paramsDiff": {
+              "numPoints": 12,
+              "manifold": "sphere",
+              "functional": "uniform",
+              "lr": 0.025,
+              "lambdaRep": 0.2
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "numPoints": 12,
+                "manifold": "sphere",
+                "functional": "uniform",
+                "lr": 0.025,
+                "lambdaRep": 0.2
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Now raise the point count to thirty-six and run again. The same uniform-fold rule organizes a denser spherical mesh into evenly faceted geodesic patches."
+        },
+        {
+          "kind": "screenshot",
+          "text": "36 spherical vertices organized by uniform-dihedral energy into a denser faceted shell.",
+          "imageRelPath": "screenshots/04-04-sphere-36-geodesic.webp",
+          "alt": "36 spherical vertices organized by uniform-dihedral energy into a denser faceted shell.",
+          "config": {
+            "label": "36 spherical vertices organized by uniform-dihedral energy into a denser faceted shell.",
+            "experimentSlug": "dihedral",
+            "url": "../../../index.html#n=36&m=sphere&fn=uniform&lr=0.025&lrep=0.2",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=36&m=sphere&fn=uniform&lr=0.025&lrep=0.2",
+            "paramsDiff": {
+              "numPoints": 36,
+              "manifold": "sphere",
+              "functional": "uniform",
+              "lr": 0.025,
+              "lambdaRep": 0.2
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "dihedral",
+              "v": 1,
+              "params": {
+                "numPoints": 36,
+                "manifold": "sphere",
+                "functional": "uniform",
+                "lr": 0.025,
+                "lambdaRep": 0.2
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Uniform folds turn spherical point clouds into polyhedral attractors. Next, we move beyond the sphere to curved manifolds."
+        }
+      ],
+      "durationMs": 28569
+    }
+  ]
+}

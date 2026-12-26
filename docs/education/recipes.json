@@ -1,0 +1,219 @@
+{
+  "$schema": "cognotik-math-recipes/v1",
+  "experiment": "dihedral",
+  "recipes": [
+    {
+      "id": "R1-plane-flatness-null",
+      "phenomenonId": "P1",
+      "title": "Flat Plane Dihedral Null (Baseline)",
+      "regime": "planar-null",
+      "preset": "default",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "dihedral",
+        "v": 1,
+        "name": "Flat Plane Dihedral Null",
+        "params": {}
+      },
+      "launchFlags": {
+        "autoplay": true,
+        "warmup": 80
+      },
+      "url": "../../index.html?autoplay=1&warmup=80",
+      "metrics": {
+        "interiorEdges": 99,
+        "initialEnergy": 4.05544,
+        "finalEnergy": 2.42418,
+        "energyDrop": 1.63125,
+        "finalPhiMeanDeg": 138.14,
+        "finalPhiStdDeg": 75.95,
+        "finalPhiSpanDeg": 179.84
+      },
+      "summary": "On the flat 2D plane (z = 0), every face normal lies along ±z so ∇E_dih = 0; vertices spread solely under repulsion while interior edges remain strictly 0° (red) or 180° (blue)."
+    },
+    {
+      "id": "R2-sphere-icosahedral-12",
+      "phenomenonId": "P2",
+      "title": "12-Vertex Uniform Sphere (Polyhedral Attractor)",
+      "regime": "polyhedral-uniform",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "dihedral",
+        "v": 1,
+        "name": "12-Vertex Uniform Sphere",
+        "params": {
+          "manifold": "sphere",
+          "numPoints": 12,
+          "functional": "uniform",
+          "lr": 0.02,
+          "lambdaDih": 1.5,
+          "lambdaRep": 0.12
+        }
+      },
+      "launchFlags": {
+        "autoplay": true,
+        "warmup": 80
+      },
+      "url": "../../index.html?autoplay=1&warmup=80#m=sphere&n=12&fn=uniform&lr=0.02&ldih=1.5&lrep=0.12",
+      "metrics": {
+        "interiorEdges": 19,
+        "initialEnergy": 1.26221,
+        "finalEnergy": 0.46615,
+        "energyDrop": 0.79606,
+        "finalPhiMeanDeg": 104.99,
+        "finalPhiStdDeg": 28.08,
+        "finalPhiSpanDeg": 85.22
+      },
+      "summary": "Twelve vertices on the unit sphere minimizing dihedral variance achieve the tightest fold uniformity in the sweep (φ = 104.99° ± 28.08°, span 85.22°)."
+    },
+    {
+      "id": "R3-sphere-uniform-60",
+      "phenomenonId": "P3",
+      "title": "60-Vertex Uniform Geodesic Sphere",
+      "regime": "geodesic-uniform",
+      "preset": "sphere-uniform",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "dihedral",
+        "v": 1,
+        "name": "60-Vertex Uniform Geodesic Sphere",
+        "preset": "sphere-uniform",
+        "params": {
+          "manifold": "sphere",
+          "numPoints": 60,
+          "functional": "uniform",
+          "lr": 0.015,
+          "lambdaDih": 1.5,
+          "lambdaRep": 0.12
+        }
+      },
+      "launchFlags": {
+        "autoplay": true,
+        "warmup": 80
+      },
+      "url": "../../index.html?autoplay=1&warmup=80#m=sphere&n=60&fn=uniform&lr=0.015&ldih=1.5&lrep=0.12",
+      "metrics": {
+        "interiorEdges": 147,
+        "initialEnergy": 2.23618,
+        "finalEnergy": 1.14424,
+        "energyDrop": 1.09194,
+        "finalPhiMeanDeg": 104.87,
+        "finalPhiStdDeg": 46.0,
+        "finalPhiSpanDeg": 176.06
+      },
+      "summary": "Scaling uniform-dihedral optimization to 60 spherical vertices (147 interior edges) cuts energy by 48.8% (2.236 → 1.144) and organizes balanced geodesic facets."
+    },
+    {
+      "id": "R4-torus-creases-maxfold",
+      "phenomenonId": "P4",
+      "title": "Torus Crease Bands (Maximized Max-Fold)",
+      "regime": "mixed-curvature-creasing",
+      "preset": "torus-creases",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "dihedral",
+        "v": 1,
+        "name": "Torus Crease Bands",
+        "preset": "torus-creases",
+        "params": {
+          "manifold": "torus",
+          "numPoints": 70,
+          "functional": "maxfold",
+          "direction": "max",
+          "lr": 0.012,
+          "lambdaDih": 2.0,
+          "lambdaRep": 0.08,
+          "retri": 8
+        }
+      },
+      "launchFlags": {
+        "autoplay": true,
+        "warmup": 80
+      },
+      "url": "../../index.html?autoplay=1&warmup=80#m=torus&n=70&fn=maxfold&dir=max&lr=0.012&ldih=2&lrep=0.08&retri=8",
+      "metrics": {
+        "interiorEdges": 187,
+        "initialEnergy": -0.32925,
+        "finalEnergy": -0.86428,
+        "energyDrop": 0.53503,
+        "finalPhiMeanDeg": 125.55,
+        "finalPhiStdDeg": 45.56,
+        "finalPhiSpanDeg": 177.76
+      },
+      "summary": "Maximizing maxfold on a 70-vertex torus drives energy from -0.329 to -0.864 across 187 interior edges, contrasting positive outer-rim curvature with negative inner-ring curvature."
+    },
+    {
+      "id": "R5-saddle-fold-entropy",
+      "phenomenonId": "P5",
+      "title": "Hyperbolic Saddle Fold-Entropy Rainbow",
+      "regime": "maximum-entropy-curvature",
+      "preset": "saddle-entropy",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "dihedral",
+        "v": 1,
+        "name": "Hyperbolic Saddle Fold-Entropy Rainbow",
+        "preset": "saddle-entropy",
+        "params": {
+          "manifold": "saddle",
+          "numPoints": 55,
+          "functional": "entropy",
+          "lr": 0.015,
+          "lambdaDih": 1.8
+        }
+      },
+      "launchFlags": {
+        "autoplay": true,
+        "warmup": 80
+      },
+      "url": "../../index.html?autoplay=1&warmup=80#m=saddle&n=55&fn=entropy&lr=0.015&ldih=1.8",
+      "metrics": {
+        "interiorEdges": 142,
+        "initialEnergy": -1.6006,
+        "finalEnergy": -2.94388,
+        "energyDrop": 1.34328,
+        "finalPhiMeanDeg": 112.73,
+        "finalPhiStdDeg": 69.08,
+        "finalPhiSpanDeg": 179.53
+      },
+      "summary": "Minimizing negative Gaussian-KDE dihedral entropy on z = x² - y² spreads 142 interior hinges across nearly the full [0°, 180°] rainbow (std 69.08°, span 179.53°)."
+    },
+    {
+      "id": "R6-sphere-unrepelled-collapse",
+      "phenomenonId": "P6",
+      "title": "Unrepelled Max-Fold Collapse (Edge Case)",
+      "regime": "unregularized-edge-case",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "dihedral",
+        "v": 1,
+        "name": "Unrepelled Max-Fold Collapse",
+        "params": {
+          "manifold": "sphere",
+          "numPoints": 36,
+          "functional": "maxfold",
+          "lr": 0.03,
+          "lambdaDih": 2.0,
+          "lambdaRep": 0,
+          "retri": 1,
+          "clip": 5.0
+        }
+      },
+      "launchFlags": {
+        "autoplay": true,
+        "warmup": 80
+      },
+      "url": "../../index.html?autoplay=1&warmup=80#m=sphere&n=36&fn=maxfold&lr=0.03&ldih=2&lrep=0&retri=1&clip=5",
+      "metrics": {
+        "interiorEdges": 87,
+        "initialEnergy": 0.38013,
+        "finalEnergy": -0.29381,
+        "energyDrop": 0.67393,
+        "finalPhiMeanDeg": 77.91,
+        "finalPhiStdDeg": 54.93,
+        "finalPhiSpanDeg": 175.93
+      },
+      "summary": "Removing pairwise repulsion (λ_rep = 0) with per-step re-triangulation (retri = 1) and loose gradient clipping (clip = 5) pulls mean dihedral angle down to 77.91° as vertices bunch into sharp folds."
+    }
+  ]
+}
